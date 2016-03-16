@@ -196,10 +196,85 @@ with tf.Graph().as_default() as g:
 df2.show()
 ```
 
+We can also use the row-wise interface that works one row at a time. This program performs a similar transform.
+
+```python
+with tf.Graph().as_default() as g:
+    # The placeholder that corresponds to rows in column 'x'
+    x = tf.placeholder(tf.double, shape=[], name="x")
+    z = tf.add(x, 3, name='z')
+    df2 = tfs.map_rows(z, df)
+```
+
+Again, instead of writing the placeholder ourselves, we can infer it from the content of the column:
+
+```python
+with tf.Graph().as_default() as g:
+    # The placeholder that corresponds to rows in column 'x'
+    x = tf.row(df, "x")
+    z = tf.add(x, 3, name='z')
+    df2 = tfs.map_rows(z, df)
+```
+
 
 ### Reducing
 
+Reduction operations coalesce a pair or a collection of rows and transform them into a single row, until there is one row left. Under the hood,
+TensorFrames minimizes the data transfer between computers by reducing all the rows on each computer and then performing the reduction of the 
+reminder.
 
+The transforms must be _algebraic_: the order in which they are done should not matter. In mathematical terms, given some function `f` and some 
+function inputs `a`, `b`, `c`, the following must hold:
+
+	f(f(a, b), c) == f(a, f(b, c))
+
+Some examples of algebraic reductions are `sum`, `min`, `count`. One typical non-algebraic transform is `mean`, which is the division of `sum`
+and `count`. Usually, most numerical reductions can be transformed into algebraic reductions with some additional pre-processing and post-processing.
+In the case of `mean`, the `sum` and the `count` can be computed separately and then divided.
+
+TensorFrames uses naming conventions to figure out how to feed the TensorFlow program. Here is a simple example that computes the sum of a column
+by repeatedly summing pairs of columns together:
+
+```python
+data = [Row(x=float(x)) for x in range(5)]
+df = sqlContext.createDataFrame(data)
+
+with tf.Graph().as_default() as g:
+    # The placeholders that correspond to column 'x'.
+    # Note the convention of calling them with '_1' and '_2'
+    x_1 = tf.placeholder(tf.double, shape=[], name="x_1")
+    x_2 = tf.placeholder(tf.double, shape=[], name="x_2")
+    # We sum the two inputs.
+    x = tf.add(x_1, x_2, name='x')
+    # The resulting number
+    res = tfs.reduce_rows(x, df)
+```
+
+This program executes immediately and returns a single value, or a list of values if multiple columns are requested.
+
+	10.0
+
+The same transform can be expressed in a vector form:
+
+```python
+with tf.Graph().as_default() as g:
+    # The placeholder that corresponds to column 'x'
+    # Note the convention of calling it with a '_input' suffix.
+    x_input = tf.placeholder(tf.double, shape=[None], name="x_input")
+    x = tf.reduce_sum(x_input, name='x')
+    res = tfs.reduce_blocks(x, df)
+```
+
+Again, the same programs can be written with the automatic extraction of the placeholders. That program has an additional advantage:
+it works for any numerical data of any type (not only doubles), without having to perform some changes in the code.
+
+```python
+with tf.Graph().as_default() as g:
+    # We supply the name of the input as a second argument.
+    x_input = tfs.block(df, "x", tf_name="x_input")
+    x = tf.reduce_sum(x_input, name='x')
+    res = tfs.reduce_blocks(x, df)
+```
 
 ### Aggregation
 
@@ -266,4 +341,5 @@ And we find out as expected that the harmonic mean is invariant through scaling.
   - the TensorFrames program cannot be registered as a SQL function
   - it works on any tensor shapes without change to the code
   - it can use efficient vectorized instructions without having to program them
+
 
