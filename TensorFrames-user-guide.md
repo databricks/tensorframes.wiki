@@ -55,7 +55,8 @@ Consider the following table:
 
 x | y
 --- | ---
-1 | 2
+1 | [1.1 1.2]
+
 
 ### Mapping
 
