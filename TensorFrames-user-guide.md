@@ -40,6 +40,7 @@ They can be interpreted as a generalization of vectors and matrices:
  - a scalar (real or integer) is a tensor of dimension zero,
  - a vector is a tensor of one dimension,
  - a matrix is a tensor of two dimensions
+
 and so on. Tensors of an order higher than four are usually less common and they are not well-supported right now in TensorFrames.
 For more information about tensors, the [TensorFlow tutorial](https://www.tensorflow.org/versions/r0.7/resources/dims_types.html)
  contains extensive documentation.
@@ -107,7 +108,9 @@ first ingest, as most shapes are inferred from the output of a TensorFlow progra
 the result of the analysis of a DataFrame. We create here a small dataframe:
 
 ```python
-data = [Row(x=[float(x), float(2 * x)], key=str(x % 2), z = float(x+1)) for x in range(1, 6)]
+data = [Row(x=[float(x), float(2 * x)],
+	 		key=str(x % 2),
+	 		z = float(x+1)) for x in range(1, 6)]
 df = sqlContext.createDataFrame(data)
 ```
 
