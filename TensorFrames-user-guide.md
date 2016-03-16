@@ -72,9 +72,9 @@ TensorFlow is optimized for operations that manipulate large vectors of numbers 
 in two forms: a row-based version and a block-based version. In the row based version, TensorFrames will work on one row after the 
 other. In our example, it will process the table as follows:
 
-> process_row: x = 1, y = [1.1 1.2]
-> process_row: x = 2, y = [2.1 2.2]
-> process_row: x = 3, y = [3.1 3.2]
+	> process_row: x = 1, y = [1.1 1.2]
+	> process_row: x = 2, y = [2.1 2.2]
+	> process_row: x = 3, y = [3.1 3.2]
 
 In the block-based version, TensorFrames will consider each column in a block as a single tensor. In our example, a block transform
 will process the table as follows:
