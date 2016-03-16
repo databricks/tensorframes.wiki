@@ -40,9 +40,18 @@ They can be interpreted as a generalization of vectors and matrices:
  - a scalar (real or integer) is a tensor of dimension zero,
  - a vector is a tensor of one dimension,
  - a matrix is a tensor of two dimensions
-and so on.
+and so on. Tensors of an order higher than four are usually less common and they are not well-supported right now in TensorFrames.
+For more information about tensors, the [TensorFlow tutorial](https://www.tensorflow.org/versions/r0.7/resources/dims_types.html)
+ contains extensive documentation.
 
-TensorFlow programs can be executed 
+In Spark SQL, tensors are represented as single values, as arrays or as arrays of arrays (or arrays of arrays of arrays, etc.).
+Consider the following table:
+
+| x |    y       |
+| - |:----------:|
+| 1 | [1.1, 1.2] |
+| 2 | [2.1, 2.2] |
+
 
 ### Mapping
 
