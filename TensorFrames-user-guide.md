@@ -260,7 +260,10 @@ df4.show()
 	|1  |[1.956521739130435, 3.91304347826087]  |
 	+---+---------------------------------------+
 
-And we find out as expected that the harmonic mean is invariant through scaling.
+And we find out as expected that the harmonic mean is invariant through scaling. This example can be compared with the 
+[UDAF example in Scala](https://databricks.com/blog/2015/09/16/spark-1-5-dataframe-api-highlights-datetimestring-handling-time-intervals-and-udafs.html)
+ that performs a similar task. There are a few differences:
+  - the TensorFrames program cannot be registered as a SQL function
+  - it works on any tensor shapes without change to the code
+  - it can use efficient vectorized instructions without having to program them
 
-Using a different version of TensorFlow
-----------------------------------------
