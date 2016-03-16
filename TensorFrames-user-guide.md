@@ -203,8 +203,64 @@ df2.show()
 
 ### Aggregation
 
-Here is an example that computes the harmonic mean on a column, in a vectorized fashion.
+Here is an example that computes the harmonic mean of same values, aggregated by a key. Since we are using TensorFrames, all the operations will be 
+vectorized under the hood. The following program works for any tensor shape at the
+input (reals, vectors, matrices):
 
+```python
+data = [Row(x=[float(x), float(2 * x)], key=str(x % 2)) for x in range(1, 6)]
+# The rest of the example works without modification if we replace the data with scalars:
+# data = [Row(x=float(x), key=str(x % 2)) for x in range(1, 6)]
+# The analysis is not required if x is a real
+df = tfs.analyze(sqlContext.createDataFrame(data))
+col_name = "x"
+col_key = "key"
+```
+
+We first compute the counts and element-wise inverses of the elements:
+
+```python
+with tf.Graph().as_default() as g:
+    x = tfs.block(df, col_name)
+    invs = tf.inv(tf.to_double(x), name="invs")
+    df2 = tfs.map_blocks([invs, tf.ones_like(invs, name="count")], df)
+```
+
+Then we gather all the data by key and compute the sum of the inverses, as well as the counts for each key. The computation is distributed, including
+within a key: TensorFrames works block by block, without having to coalesce all the values of a key on a single machine.
+
+```python
+gb = df2.select(col_key, "invs", "count").groupBy(col_key)
+with tf.Graph().as_default() as g:
+	# Look at the documentation of tfs.aggregate for the naming conventions of the placeholders.
+    x_input = tfs.block(df2, "invs", tf_name="invs_input")
+    count_input = tfs.block(df2, "invs", tf_name="count_input")
+    x = tf.reduce_sum(x_input, [0], name='invs')
+    count = tf.reduce_sum(count_input, [0], name='count')
+    df3 = tfs.aggregate([x, count], gb)
+```
+
+The final values can now be computed. Up to this point, all the transforms have been lazy and the final `show()` will trigger the
+computations.
+
+```python
+with tf.Graph().as_default() as g:
+    invs = tfs.block(df2, "invs")
+    count = tfs.block(df2, "count")
+    geom_mean = tf.div(tf.to_double(count), invs,  name = "harmonic_mean")
+    df4 = tfs.map_blocks(geom_mean, df3).select("key", "harmonic_mean")
+
+df4.show()
+```
+
+	+---+---------------------------------------+
+	|key|harmonic_mean                          |
+	+---+---------------------------------------+
+	|0  |[2.6666666666666665, 5.333333333333333]|
+	|1  |[1.956521739130435, 3.91304347826087]  |
+	+---+---------------------------------------+
+
+And we find out as expected that the harmonic mean is invariant through scaling.
 
 Using a different version of TensorFlow
 ----------------------------------------
