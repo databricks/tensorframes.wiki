@@ -107,19 +107,51 @@ first ingest, as most shapes are inferred from the output of a TensorFlow progra
 the result of the analysis of a DataFrame. We create here a small dataframe:
 
 ```python
-data = [Row(x=[float(x), float(2 * x)], key=int(x % 2)) for x in range(1, 6)]
+data = [Row(x=[float(x), float(2 * x)], key=str(x % 2), z = float(x+1)) for x in range(1, 6)]
 df = sqlContext.createDataFrame(data)
 ```
 
 Here is the data:
 
-|key|          x|
-|---|-----------|
-|  1| [1.0, 2.0]|
-|  0| [2.0, 4.0]|
-|  1| [3.0, 6.0]|
-|  0| [4.0, 8.0]|
-|  1|[5.0, 10.0]|
+|key|          x|  z|
+|---|-----------|---|
+|  1| [1.0, 2.0]|2.0|
+|  0| [2.0, 4.0]|3.0|
+|  1| [3.0, 6.0]|4.0|
+|  0| [4.0, 8.0]|5.0|
+|  1|[5.0, 10.0]|6.0|
+
+And here is the output from the analysis:
+
+```python
+tfs.print_schema(df)
+```
+
+	root
+	 |-- key: string (nullable = true) <no tensor info>
+	 |-- x: array (nullable = true) double[?,?]
+	 |-- z: double (nullable = true) double[?]
+
+TensorFrames has correctly interpreted 	`z` to be rows of doubles, hence represented as vectors when they are packed as blocks. The `?` means
+that the exact value of the dimension is unknown. The `x` column was found to be vectors of doubles (hence making matrices when they are put
+together in blocks). Both the number of row and columns of these blocks is unkown.
+
+The `analyze()` method can be used to gather more information about the shape. It performs a full analysis of each element in the dataframe
+and checks that all the shapes are homogeneous, and reports any issue. As such, it is relatively expensive to run.
+
+```python
+df2 = tfs.analyze(df)
+tfs.print_schema(df2)
+```
+
+	root
+	 |-- key: string (nullable = true) <no tensor info>
+	 |-- x: array (nullable = true) double[1,2]
+	 |-- z: double (nullable = true) double[1]
+
+In this case, all the `?` have been replaced by some numbers. The first number (1) means that Spark represents our dataframe as a collection of
+5 blocks, each of which contains exactly one row. This is not very efficient... See that for the `x` column, TensorFrames has correctly found 
+that all vectors in this column all have exactly 2 elements. This information will let TensorFlow run more efficient algorithms on aligned data.
 
 ### Mapping
 
