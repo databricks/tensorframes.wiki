@@ -153,8 +153,48 @@ In this case, all the `?` have been replaced by some numbers. The first number (
 5 blocks, each of which contains exactly one row. This is not very efficient... See that for the `x` column, TensorFrames has correctly found 
 that all vectors in this column all have exactly 2 elements. This information will let TensorFlow run more efficient algorithms on aligned data.
 
+In most cases, since we know the input dataframe, we can automatically infer the shape of the elements coming in. See `tfs.row` and `tfs.block` 
+for more information.
+
 ### Mapping
 
+The mapping operation adds some extra columns based on the input dataframe. Here is an example with rows:
+
+```python
+data = [Row(x=float(x)) for x in range(5)]
+df = sqlContext.createDataFrame(data)
+with tf.Graph().as_default() as g:
+    # The placeholder that corresponds to column 'x'
+    x = tf.placeholder(tf.double, shape=[None], name="x")
+    # The output that adds 3 to x
+    z = tf.add(x, 3, name='z')
+    # The resulting dataframe
+    df2 = tfs.map_blocks(z, df)
+
+df2.show()
+```
+
+	+---+---+
+	|  z|  x|
+	+---+---+
+	|3.0|0.0|
+	|4.0|1.0|
+	|5.0|2.0|
+	|6.0|3.0|
+	|7.0|4.0|
+	+---+---+
+
+In the previous example, we manually built the placeholder with the proper shape of the block. This placeholder can be inferred automatically
+from the dataframe using the `block` function:
+
+```python
+with tf.Graph().as_default() as g:
+    x = tfs.block(df, "x")
+    z = tf.add(x, 3, name='z')
+    df2 = tfs.map_blocks(z, df)
+
+df2.show()
+```
 
 
 ### Reducing
@@ -163,6 +203,7 @@ that all vectors in this column all have exactly 2 elements. This information wi
 
 ### Aggregation
 
+Here is an example that computes the harmonic mean on a column, in a vectorized fashion.
 
 
 Using a different version of TensorFlow
