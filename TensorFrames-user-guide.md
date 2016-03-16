@@ -44,19 +44,46 @@ and so on. Tensors of an order higher than four are usually less common and they
 For more information about tensors, the [TensorFlow tutorial](https://www.tensorflow.org/versions/r0.7/resources/dims_types.html)
  contains extensive documentation.
 
-In Spark SQL, tensors are represented as single values, as arrays or as arrays of arrays (or arrays of arrays of arrays, etc.).
-Consider the following table:
-
-| x |    y       |
-| - | ---------- |
-| 1 | [1.1, 1.2] |
-| 2 | [2.1, 2.2] |
+_Blocks_ In Spark SQL, tensors are represented as single values, as arrays or as arrays of arrays (or arrays of arrays of arrays, etc.).
+Consider the following table with some reals x and some vectors y.
 
 
 x | y
 --- | ---
 1 | [1.1 1.2]
+2 | [2.1 2.2]
+3 | [3.1 3.2]
 
+Spark SQL may decide to chunk this table into several pieces to distribute them across a cluster. For example, it may split the 
+previous table into a first block:
+
+x | y
+--- | ---
+1 | [1.1 1.2]
+
+and a second block:
+
+x | y
+--- | ---
+2 | [2.1 2.2]
+3 | [3.1 3.2]
+
+TensorFlow is optimized for operations that manipulate large vectors of numbers at a time, and TensorFrames provides most operations
+in two forms: a row-based version and a block-based version. In the row based version, TensorFrames will work on one row after the 
+other. In our example, it will process the table as follows:
+
+> process_row: x = 1, y = [1.1 1.2]
+> process_row: x = 2, y = [2.1 2.2]
+> process_row: x = 3, y = [3.1 3.2]
+
+In the block-based version, TensorFrames will consider each column in a block as a single tensor. In our example, a block transform
+will process the table as follows:
+
+> process_block: x = [1], y = [1.1 1.2]
+> process_block: x = [2 3], y = [[2.1 2.2]
+>                                [3.1 3.2]]
+
+The block transforms are usually more efficient: there is less overhead in calling TensorFlow, and they can manipulate more data at once.
 
 ### Mapping
 
