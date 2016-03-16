@@ -44,7 +44,7 @@ and so on. Tensors of an order higher than four are usually less common and they
 For more information about tensors, the [TensorFlow tutorial](https://www.tensorflow.org/versions/r0.7/resources/dims_types.html)
  contains extensive documentation.
 
-_Blocks_ In Spark SQL, tensors are represented as single values, as arrays or as arrays of arrays (or arrays of arrays of arrays, etc.).
+__Blocks__ In Spark SQL, tensors are represented as single values, as arrays or as arrays of arrays (or arrays of arrays of arrays, etc.).
 Consider the following table with some reals x and some vectors y.
 
 
@@ -91,7 +91,7 @@ There are a couple of points to take into account, though:
 
 
 Since blocks present such advantages, why offer a row-based interface? In some cases, it is not possible to consider a sequence of 
-rows as a single tensors because the data must be __homogeneous__. Consider the following table in which each vector has a different size:
+rows as a single tensors because the data must be _homogeneous_. Consider the following table in which each vector has a different size:
 
 x | y
 --- | ---
@@ -101,6 +101,25 @@ x | y
 
 Each row is a vector, but each vector has a different size, preventing TensorFlow from considering them all at once. However, each vector 
 can be processed individually.
+
+__Shape analysis__ In some cases, TensorFrames must know in advance the shape of the elements in a table. This only needs to happen at the
+first ingest, as most shapes are inferred from the output of a TensorFlow program. TensorFrames provides a function to analyze and see
+the result of the analysis of a DataFrame. We create here a small dataframe:
+
+```python
+data = [Row(x=[float(x), float(2 * x)], key=int(x % 2)) for x in range(1, 6)]
+df = sqlContext.createDataFrame(data)
+```
+
+Here is the data:
+
+|key|          x|
+|---|-----------|
+|  1| [1.0, 2.0]|
+|  0| [2.0, 4.0]|
+|  1| [3.0, 6.0]|
+|  0| [4.0, 8.0]|
+|  1|[5.0, 10.0]|
 
 ### Mapping
 
