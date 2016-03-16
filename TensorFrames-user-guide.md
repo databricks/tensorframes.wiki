@@ -12,7 +12,7 @@ This user guide helps you run some simple examples with the python and scala int
 
 
 Core API
-=========
+---------
 
 The core API provides some primitives to express transformation of DataFrames using TensorFlow programs. These programs
 can be written in python using the official TensorFlow API, in Scala using TensorFrames, or directly by passing a
@@ -32,8 +32,8 @@ from pyspark.sql import Row
 from pyspark.sql.functions import *
 ```
 
-Basic concepts
----------------
+### Basic concepts
+
 
 At its core, TensorFlow expresses operations on __tensors__: homogeneous data structures that consist in an array and a shape.
 They can be interpreted as a generalization of vectors and matrices:
@@ -44,17 +44,17 @@ and so on.
 
 TensorFlow programs can be executed 
 
-Mapping
---------
+### Mapping
 
 
-Reducing
----------
+
+### Reducing
 
 
-Aggregation
-------------
+
+### Aggregation
+
 
 
 Using a different version of TensorFlow
-========================================
+----------------------------------------
