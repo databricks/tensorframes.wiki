@@ -93,11 +93,11 @@ There are a couple of points to take into account, though:
 Since blocks present such advantages, why offer a row-based interface? In some cases, it is not possible to consider a sequence of 
 rows as a single tensors because the data must be __homogeneous__. Consider the following table in which each vector has a different size:
 
-x
----
-[1]
-[1 2]
-[1 2 3]
+x | y
+--- | ---
+1 | [1]
+2 | [1 2]
+3 | [1 2 3]
 
 Each row is a vector, but each vector has a different size, preventing TensorFlow from considering them all at once. However, each vector 
 can be processed individually.
