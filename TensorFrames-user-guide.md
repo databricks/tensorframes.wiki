@@ -84,6 +84,23 @@ will process the table as follows:
 	                               [3.1 3.2]]
 
 The block transforms are usually more efficient: there is less overhead in calling TensorFlow, and they can manipulate more data at once.
+There are a couple of points to take into account, though:
+ - the rank of a block is the rank of the elements in a column, incremented by one
+ - the leading dimension (the size of the block) is usually unknown because it is selected by Spark and may vary between blocks.
+	This is not an issue with TensorFlow.
+
+
+Since blocks present such advantages, why offer a row-based interface? In some cases, it is not possible to consider a sequence of 
+rows as a single tensors because the data must be __homogeneous__. Consider the following table in which each vector has a different size:
+
+x
+---
+[1]
+[1 2]
+[1 2 3]
+
+Each row is a vector, but each vector has a different size, preventing TensorFlow from considering them all at once. However, each vector 
+can be processed individually.
 
 ### Mapping
 
