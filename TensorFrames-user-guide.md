@@ -1,5 +1,5 @@
 TensorFrames user guide
-************************
+#########################
 
 TensorFrames (TensorFlow on Spark Dataframes) lets you manipulate Spark's DataFrames with TensorFlow programs.
 
