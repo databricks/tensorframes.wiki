@@ -30,4 +30,4 @@ In the current version, all the computations done by TensorFlow are local, and S
 
 ### Is there any document on the detailed design and implementation?
 
-There is no document for now, however the code overall is fairly well documented. Feel free to ask the developer for some pointers.
+There is no document for now, however the code overall is fairly well documented in my opinion. Feel free to ask the developer for some pointers.
