@@ -136,7 +136,9 @@ It is instructive to print the schema of `df2`:
 
 ```python
 tfs.print_schema(df2)
--------------------------
+```
+
+```
 root
  |-- agg_counts: array (nullable = false) integer[1,10]
  |-- agg_distances: double (nullable = false) double[1]
@@ -180,3 +182,9 @@ Method | Time (seconds)
 MLlib (java) | 6.2
 TensorFrames + Spark aggregation | 129.9
 TensorFrames | 6.5
+
+In fact, that last number could be significantly improved in later versions of Spark and TensorFrames, without additional changes to 
+the user code. Indeed, about 80% of this time is spent on slow data conversions between Spark and TensorFlow, which could be significantly
+improved. Furthermore, this implementation only uses CPU. We could turn to GPUs with a few instructions to boost the performance further.
+
+
