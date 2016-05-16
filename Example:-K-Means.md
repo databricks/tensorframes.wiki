@@ -20,7 +20,7 @@ kmeans = KMeans()\
 mod = kmeans.fit(mllib_df)
 ```
 
-The initialization mode (random) is not optimal, but it is here so that we have a fair comparison between MLlib and TensorFrames. On my machine on a single CPU, this takes XXX seconds to run. This will be our baseline.
+The initialization mode (random) is not optimal, but it is here so that we have a fair comparison between MLlib and TensorFrames. On my machine on a single CPU, this takes 6.2 seconds to run. This will be our baseline.
 
 ### Simple Implementation
 
