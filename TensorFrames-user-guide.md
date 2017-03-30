@@ -214,7 +214,7 @@ Again, instead of writing the placeholder ourselves, we can infer it from the co
 ```python
 with tf.Graph().as_default() as g:
     # The placeholder that corresponds to rows in column 'x'
-    x = tf.row(df, "x")
+    x = tfs.row(df, "x")
     z = tf.add(x, 3, name='z')
     df2 = tfs.map_rows(z, df)
 ```
