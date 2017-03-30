@@ -300,7 +300,7 @@ We first compute the counts and element-wise inverses of the elements:
 ```python
 with tf.Graph().as_default() as g:
     x = tfs.block(df, col_name)
-    invs = tf.inv(tf.to_double(x), name="invs")
+    invs = tf.divide(tf.to_double(1.0), tf.to_double(x), name="invs")
     df2 = tfs.map_blocks([invs, tf.ones_like(invs, name="count")], df)
 ```
 
