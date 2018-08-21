@@ -1,14 +1,20 @@
-# TensorFrames user guide
+Experimental [TensorFlow](https://www.tensorflow.org/) binding for Scala and 
+[Apache Spark](http://spark.apache.org/).
 
+TensorFrames (TensorFlow on Spark DataFrames) lets you manipulate Apache Spark's DataFrames with 
+TensorFlow programs.
 
-TensorFrames (TensorFlow on Spark Dataframes) lets you manipulate Spark's DataFrames with TensorFlow programs.
+> This package is experimental and is provided as a technical preview only. While the 
+> interfaces are all implemented and working, there are still some areas of low performance.
 
-> This package is highly experimental and is provided as a technical preview only.
+Supported platforms:
 
+> This package only officially supports linux 64bit platforms as a target.
+> Contributions are welcome for other platforms.
 
-Officially supported Spark versions: 1.6+
+See the file `project/Dependencies.scala` for adding your own platform.
 
-This user guide helps you run some simple examples with the python and scala interface.
+Officially TensorFrames supports Spark 2.3+ and Scala 2.11.
 
 
 Core API
